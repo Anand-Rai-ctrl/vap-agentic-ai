@@ -187,8 +187,9 @@ def find_pareto_frontier(
 
 def export_bibtex_summary(
     workdir: Path,
-    qualified_records: list[dict],
+    qualified_records: list[dict] | None = None,
     filepath: str = "out/references.bib",
+    source_filepath: str | None = None,
 ) -> dict:
     """Export clean BibTeX entries for qualified papers strictly inside `workdir/out/`."""
     try:
@@ -200,6 +201,23 @@ def export_bibtex_summary(
                 "error": "PermissionError",
                 "detail": "BibTeX export must remain inside out/.",
             }
+
+        if qualified_records is None:
+            if source_filepath is None:
+                return {
+                    "ok": False,
+                    "error": "SchemaError",
+                    "detail": "Provide qualified_records or source_filepath.",
+                }
+            loaded = read_papers(workdir, source_filepath)
+            if not loaded.get("ok"):
+                return loaded
+            qualified_records = [
+                row
+                for row in loaded["records"]
+                if float(row["latency_ms"]) <= MAX_LATENCY_MS
+                and float(row["f1_score"]) >= MIN_F1_SCORE
+            ]
 
         if not isinstance(qualified_records, list):
             return {

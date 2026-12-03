@@ -38,15 +38,17 @@ def _llm_decide(goal: str, trace: list[dict], precedents: list[dict]) -> dict:
                     "Never write text outside JSON. "
                     'Schema: {"thought": "...", "tool": "list_dir|read_papers|query_standards|find_pareto_frontier|export_bibtex_summary|write_report|FINAL_ANSWER", "args": {...}}. '
                     "Tools: list_dir(directory), read_papers(filepath), query_standards(query_text), "
-                    "find_pareto_frontier(records|filepath), export_bibtex_summary(qualified_records, filepath), "
+                    "find_pareto_frontier(filepath), export_bibtex_summary(source_filepath, filepath), "
                     "write_report(filepath, content), FINAL_ANSWER(). "
-                    "Use relative workspace paths (e.g. 'data', 'out/research_report.md') and keep report under 150 words."
+                    "Pass filepath='data/paper_abstracts.json' to find_pareto_frontier and "
+                    "source_filepath='data/paper_abstracts.json' to export_bibtex_summary instead of copying raw JSON record arrays. "
+                    "Once done, call write_report('out/research_report.md', ...) citing all qualified paper_ids and keep report under 150 words."
                 ),
             },
             {"role": "user", "content": json.dumps({"goal": goal, "precedents": precedents, "trace": trace[-5:]})},
         ],
         "temperature": 0.1,
-        "max_tokens": 550,
+        "max_tokens": 800,
         "response_format": {"type": "json_object"},
     }
     if "qwen" in model.lower():
@@ -59,7 +61,7 @@ def _llm_decide(goal: str, trace: list[dict], precedents: list[dict]) -> dict:
             req_body["messages"] = payload["messages"] + [
                 {"role": "user", "content": "Return ONLY a valid JSON object starting with '{'. No prose."}
             ]
-            req_body["max_tokens"] = 700
+            req_body["max_tokens"] = 900
 
         try:
             resp = requests.post(

@@ -200,3 +200,27 @@ def test_pareto_frontier_and_bibtex_export(tmp_path: Path):
     assert "@article{P-FAST," in bib_text
     assert "@article{P-BALANCED," in bib_text
 
+    shutil.copytree(Path(__file__).resolve().parent / "data", tmp_path / "data")
+    bib_from_source = export_bibtex_summary(
+        tmp_path,
+        source_filepath="data/paper_abstracts.json",
+        filepath="out/references.bib",
+    )
+    assert bib_from_source["ok"] is True
+    assert bib_from_source["entries_written"] == 9
+    full_bib_text = (tmp_path / "out" / "references.bib").read_text(encoding="utf-8")
+    assert "@article{ECE-2025-101," in full_bib_text
+    assert "@article{ECE-2026-209," in full_bib_text
+
+    missing_args = export_bibtex_summary(tmp_path)
+    assert missing_args["ok"] is False
+    assert missing_args["error"] == "SchemaError"
+
+    escape_src = export_bibtex_summary(
+        tmp_path,
+        source_filepath="../../.env",
+        filepath="out/references.bib",
+    )
+    assert escape_src["ok"] is False
+    assert escape_src["error"] == "PermissionError"
+

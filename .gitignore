@@ -4,3 +4,14 @@ __pycache__/
 venv/
 .venv/
 chroma_db/
+
+# Nested starter clone & workshop runtime artifacts
+Agentic-AI-VAP/
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+chroma_db/
+agent_memory/
+capstone_3_research/capstone_memory/
+capstone_3_research/trace.jsonl
